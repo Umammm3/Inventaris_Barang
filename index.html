@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Sistem Informasi Manajemen Inventaris</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="login-page">
+    <!-- Branding panel -->
+    <section class="login-visual">
+      <div class="lv-brand">
+        <div class="lv-logo"><i class="bi bi-box-seam-fill"></i></div>
+        <div>
+          <div class="fw-bold" style="font-size:.95rem;">SIM Inventaris</div>
+          <div style="font-size:.72rem;color:rgba(255,255,255,.65);">PT Nusantara Jaya</div>
+        </div>
+      </div>
+
+      <div>
+        <h1>Kelola inventaris<br>barang lebih cerdas.</h1>
+        <p style="color:rgba(255,255,255,.78);max-width:420px;font-size:.9rem;">
+          Sistem informasi manajemen inventaris untuk memantau stok, transaksi
+          masuk &amp; keluar, stock opname, hingga laporan secara real-time.
+        </p>
+
+        <div class="lv-feature">
+          <div class="fi"><i class="bi bi-boxes"></i></div>
+          <div>
+            <h6>Manajemen Stok Terpusat</h6>
+            <p>Pantau seluruh barang, kategori, supplier, dan lokasi gudang.</p>
+          </div>
+        </div>
+        <div class="lv-feature">
+          <div class="fi"><i class="bi bi-arrow-left-right"></i></div>
+          <div>
+            <h6>Transaksi Otomatis</h6>
+            <p>Stok berkurang &amp; bertambah otomatis pada setiap transaksi.</p>
+          </div>
+        </div>
+        <div class="lv-feature">
+          <div class="fi"><i class="bi bi-graph-up-arrow"></i></div>
+          <div>
+            <h6>Laporan &amp; Analisis</h6>
+            <p>Dashboard interaktif dan laporan inventaris siap cetak.</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="font-size:.74rem;color:rgba(255,255,255,.55);z-index:1;">
+        © 2026 PT Nusantara Jaya — Sistem Informasi Manajemen Inventaris Barang
+      </div>
+    </section>
+
+    <!-- Form panel -->
+    <section class="login-form-wrap">
+      <div class="login-card">
+        <div class="lc-logo"><i class="bi bi-box-seam-fill"></i></div>
+        <h2>Selamat datang</h2>
+        <p class="text-muted small mb-4">Silakan masuk untuk mengelola data inventaris.</p>
+
+        <div id="loginError" class="alert alert-danger d-none small py-2"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="username">Username</label>
+            <div class="input-icon">
+              <i class="bi bi-person"></i>
+              <input type="text" class="form-control" id="username" name="username"
+                     placeholder="Masukkan username" autocomplete="username" autofocus>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label class="form-label" for="password">Password</label>
+            <div class="input-icon">
+              <i class="bi bi-lock"></i>
+              <input type="password" class="form-control" id="password" name="password"
+                     placeholder="Masukkan password" autocomplete="current-password">
+              <button type="button" class="pw-toggle" id="togglePw" aria-label="Tampilkan password">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2" id="loginBtn">
+            <i class="bi bi-box-arrow-in-right me-2"></i>Masuk ke Sistem
+          </button>
+        </form>
+
+        <div class="demo-box mt-4">
+          <div class="fw-semibold mb-1"><i class="bi bi-info-circle me-1"></i>Akun demo</div>
+          <div class="d-flex flex-wrap gap-1 mt-2">
+            <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" data-user="admin" data-pass="admin123">admin / admin123</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-user="staff" data-pass="staff123">staff / staff123</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" data-user="manager" data-pass="manager123">manager / manager123</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/login.js"></script>
+</body>
+</html>

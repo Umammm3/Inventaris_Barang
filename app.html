@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIM Inventaris</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/vendor/bootstrap/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo"><i class="bi bi-box-seam-fill"></i></div>
+        <div>
+          <div class="brand-name">SIM Inventaris</div>
+          <div class="brand-sub" id="brandInstansi">PT Nusantara Jaya</div>
+        </div>
+      </div>
+      <div class="sidebar-scroll">
+        <nav id="sidebarNav"></nav>
+      </div>
+      <div class="sidebar-user">
+        <div class="avatar" id="sideAvatar">A</div>
+        <div class="min-w-0">
+          <div class="u-name text-truncate" id="sideName">Memuat...</div>
+          <div class="u-role" id="sideRole">—</div>
+        </div>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main">
+      <!-- Topbar -->
+      <header class="topbar">
+        <button class="btn-icon d-lg-none" id="sidebarToggle" title="Menu">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="me-auto min-w-0">
+          <h2 class="page-title text-truncate" id="pageTitle">Dashboard</h2>
+          <p class="page-sub text-truncate" id="pageSub">Ringkasan inventaris</p>
+        </div>
+        <span class="date-chip" id="dateChip"><i class="bi bi-calendar3"></i><span></span></span>
+        <a href="#/notifikasi" class="btn-icon" title="Notifikasi">
+          <i class="bi bi-bell"></i>
+          <span class="dot-badge d-none" id="notifBadge">0</span>
+        </a>
+        <div class="dropdown">
+          <button class="btn-icon" data-bs-toggle="dropdown" title="Akun" id="userMenuBtn">
+            <span class="fw-bold" id="avatarInitial">A</span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 mt-2">
+            <li class="px-3 py-2">
+              <div class="fw-bold small" id="menuName">—</div>
+              <div class="text-muted" style="font-size:.72rem" id="menuEmail">—</div>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item small" href="#/pengaturan"><i class="bi bi-gear me-2"></i>Pengaturan</a></li>
+            <li><button class="dropdown-item small text-danger" id="logoutBtn"><i class="bi bi-box-arrow-right me-2"></i>Keluar</button></li>
+          </ul>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <main class="content" id="content"></main>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index:1090"></div>
+  <div id="modalRoot"></div>
+
+  <!-- Confirm modal -->
+  <div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content" style="border-radius:16px;border:0">
+        <div class="modal-body text-center p-4">
+          <div class="mx-auto mb-3" style="width:56px;height:56px;border-radius:16px;background:#fff1f2;color:#e11d48;display:grid;place-items:center;font-size:1.5rem">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <h5 class="modal-title fw-bold mb-2">Konfirmasi</h5>
+          <p class="confirm-message text-muted small mb-4"></p>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-light flex-fill" data-bs-dismiss="modal">Batal</button>
+            <button type="button" class="btn btn-danger flex-fill" id="confirmOk">Ya</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/chartjs/chart.umd.min.js"></script>
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/ui.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
