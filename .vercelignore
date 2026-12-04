@@ -1,0 +1,19 @@
+# Data lokal tidak ikut dideploy: seed ada di api/_seed.php (function, tidak membocorkan data).
+data/
+
+# Konten non-runtime agar deployment ringan dan tidak bocor
+Desain UI/
+start.bat
+tools/
+README.md
+*.md
+.git/
+.github/
+.vscode/
+.idea/
+
+# Jangan pernah deploy kredensial
+.env
+.env.*
+*.pem
+*.key

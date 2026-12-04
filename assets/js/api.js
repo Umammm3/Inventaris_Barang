@@ -33,7 +33,7 @@ const API = (function () {
     try {
       response = await fetch(url.toString(), opts);
     } catch (e) {
-      throw { status: 0, message: 'Tidak dapat terhubung ke server. Pastikan PHP server sedang berjalan.' };
+      throw { status: 0, message: 'Tidak dapat terhubung ke server. Coba lagi beberapa saat.' };
     }
 
     let data;

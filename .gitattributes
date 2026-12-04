@@ -1,0 +1,19 @@
+# Normalisasi line ending agar konsisten di semua OS
+* text=auto eol=lf
+
+# Skrip Windows tetap memakai CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Aset biner (jangan diubah/dinormalisasi)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.pdf binary
+*.zip binary
+
+# SVG diperlakukan sebagai teks
+*.svg text eol=lf

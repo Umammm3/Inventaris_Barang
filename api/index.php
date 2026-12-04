@@ -9,7 +9,6 @@
 
 declare(strict_types=1);
 
-session_start();
 date_default_timezone_set('Asia/Jakarta');
 
 header('Content-Type: application/json; charset=utf-8');
@@ -21,7 +20,65 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     exit;
 }
 
-const DATA_DIR = __DIR__ . '/../data/';
+/* ------------------------------------------------------------------ */
+/* Penyimpanan data                                                   */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Serverless (Vercel) hanya menyediakan filesystem read-only kecuali
+ * direktori temporer, sehingga data disimpan di /tmp dan diisi dari seed
+ * bawaan (api/_seed.php). Di lokal, data tetap ditulis ke folder data/.
+ * SIM_DATA_DIR dapat diisi bila ingin memakai storage persisten.
+ */
+$__seedPath = __DIR__ . '/_seed.php';
+$GLOBALS['SEED_DATA'] = is_file($__seedPath) ? (require $__seedPath) : [];
+
+function is_serverless(): bool
+{
+    return getenv('VERCEL') !== false
+        || isset($_SERVER['VERCEL'])
+        || getenv('AWS_LAMBDA_FUNCTION_NAME') !== false;
+}
+
+function data_dir(): string
+{
+    static $dir = null;
+    if ($dir !== null) {
+        return $dir;
+    }
+
+    $env = getenv('SIM_DATA_DIR');
+    if ($env === false || $env === '') {
+        $env = (string) ($_SERVER['SIM_DATA_DIR'] ?? '');
+    }
+
+    if ($env !== '') {
+        $dir = rtrim($env, '/\\') . DIRECTORY_SEPARATOR;
+    } else {
+        $local = __DIR__ . '/../data/';
+        $useLocal = !is_serverless();
+        if ($useLocal) {
+            if (!is_dir($local)) {
+                @mkdir($local, 0775, true);
+            }
+            $useLocal = is_dir($local) && is_writable($local);
+        }
+        $dir = $useLocal
+            ? $local
+            : rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'sim-inventaris-data' . DIRECTORY_SEPARATOR;
+    }
+
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    return $dir;
+}
+
+function seed_data(string $name): ?array
+{
+    $seed = $GLOBALS['SEED_DATA'] ?? [];
+    return isset($seed[$name]) && is_array($seed[$name]) ? $seed[$name] : null;
+}
 
 /* ------------------------------------------------------------------ */
 /* Utility                                                            */
@@ -41,21 +98,27 @@ function fail(string $message, int $code = 400, array $extra = []): void
 
 function read_json(string $name, $default = [])
 {
-    $path = DATA_DIR . $name . '.json';
-    if (!is_file($path)) {
-        return $default;
+    $path = data_dir() . $name . '.json';
+    if (is_file($path)) {
+        $raw = file_get_contents($path);
+        if ($raw !== false && trim($raw) !== '') {
+            $decoded = json_decode($raw, true);
+            if ($decoded !== null) {
+                return $decoded;
+            }
+        }
     }
-    $raw = file_get_contents($path);
-    if ($raw === false || trim($raw) === '') {
-        return $default;
-    }
-    $decoded = json_decode($raw, true);
-    return $decoded === null ? $default : $decoded;
+    $seed = seed_data($name);
+    return $seed !== null ? $seed : $default;
 }
 
 function write_json(string $name, $data): void
 {
-    $path = DATA_DIR . $name . '.json';
+    $dir = data_dir();
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    $path = $dir . $name . '.json';
     $tmp  = $path . '.tmp';
     $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
     if ($json === false) {
@@ -132,9 +195,84 @@ function find_row(array $rows, string $id): ?array
     return null;
 }
 
+/* ------------------------------------------------------------------ */
+/* Autentikasi: cookie bertanda tangan (stateless, cocok serverless)  */
+/* ------------------------------------------------------------------ */
+
+function app_secret(): string
+{
+    $secret = getenv('APP_SECRET');
+    if ($secret === false || $secret === '') {
+        $secret = (string) ($_SERVER['APP_SECRET'] ?? '');
+    }
+    if ($secret === '') {
+        $secret = 'sim-inventaris-demo-7f3c9a1e5b2d4c6f8a0e';
+    }
+    return $secret;
+}
+
+function b64url_encode(string $value): string
+{
+    return rtrim(strtr(base64_encode($value), '+/', '-_'), '=');
+}
+
+function b64url_decode(string $value): string
+{
+    $pad = strlen($value) % 4;
+    if ($pad > 0) {
+        $value .= str_repeat('=', 4 - $pad);
+    }
+    $decoded = base64_decode(strtr($value, '-_', '+/'), true);
+    return $decoded === false ? '' : $decoded;
+}
+
+function auth_cookie_name(): string
+{
+    return 'sim_auth';
+}
+
+function cookie_options(int $expires): array
+{
+    $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    return [
+        'expires'  => $expires,
+        'path'     => '/',
+        'secure'   => $https,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ];
+}
+
+function set_auth_cookie(array $user): void
+{
+    $expires = time() + 60 * 60 * 8;
+    $payload = b64url_encode(json_encode(['u' => $user, 'exp' => $expires], JSON_UNESCAPED_UNICODE));
+    $sig = b64url_encode(hash_hmac('sha256', $payload, app_secret(), true));
+    setcookie(auth_cookie_name(), $payload . '.' . $sig, cookie_options($expires));
+}
+
+function clear_auth_cookie(): void
+{
+    setcookie(auth_cookie_name(), '', cookie_options(time() - 3600));
+}
+
 function current_user(): ?array
 {
-    return $_SESSION['user'] ?? null;
+    $raw = (string) ($_COOKIE[auth_cookie_name()] ?? '');
+    if ($raw === '' || strpos($raw, '.') === false) {
+        return null;
+    }
+    [$payload, $sig] = explode('.', $raw, 2);
+    $expected = b64url_encode(hash_hmac('sha256', $payload, app_secret(), true));
+    if (!hash_equals($expected, $sig)) {
+        return null;
+    }
+    $data = json_decode(b64url_decode($payload), true);
+    if (!is_array($data) || empty($data['u']) || (int) ($data['exp'] ?? 0) < time()) {
+        return null;
+    }
+    return is_array($data['u']) ? $data['u'] : null;
 }
 
 function require_auth(): void
@@ -236,28 +374,24 @@ if ($action === 'login') {
         fail('Akun Anda sedang tidak aktif. Hubungi administrator.', 403);
     }
 
-    $_SESSION['user'] = [
+    $user = [
         'id'       => $found['id'],
         'nama'     => $found['nama'],
         'username' => $found['username'],
         'email'    => $found['email'] ?? '',
         'role'     => $found['role'] ?? 'Staff',
     ];
+    set_auth_cookie($user);
 
     respond([
         'success' => true,
         'message' => 'Login berhasil. Selamat datang, ' . $found['nama'] . '!',
-        'user'    => $_SESSION['user'],
+        'user'    => $user,
     ]);
 }
 
 if ($action === 'logout') {
-    $_SESSION = [];
-    if (ini_get('session.use_cookies')) {
-        $params = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
-    }
-    session_destroy();
+    clear_auth_cookie();
     respond(['success' => true, 'message' => 'Anda telah keluar dari sistem.']);
 }
 

@@ -1,0 +1,52 @@
+# ===== OS =====
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# ===== Editor / IDE =====
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# ===== Environment & secrets =====
+# Jangan pernah commit kredensial asli.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# ===== Logs, temp, backup =====
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+tmp/
+temp/
+.cache/
+
+# ===== Tooling / runtime lokal =====
+node_modules/
+.vercel/
+.phpunit.result.cache
+*.sqlite
+*.sqlite3
+*.db
+/composer.phar
+
+# ===== Data lokal =====
+# "Database" JSON runtime lokal; tidak di-commit.
+# Seed bawaan ada di api/_seed.php sehingga aman untuk deploy Vercel.
+data/
+
+# Catatan: assets/vendor/ SENGAJA ikut di-commit
+# (Bootstrap, Bootstrap Icons, Chart.js lokal) agar aplikasi bisa jalan offline.

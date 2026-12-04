@@ -12,7 +12,7 @@ Desain antarmuka mengikuti wireframe pada folder **`Desain UI/`** (14 halaman).
 
 | Halaman | Fungsi |
 |---|---|
-| **Login** | Autentikasi pengguna (session, password ter-hash bcrypt) |
+| **Login** | Autentikasi pengguna (cookie bertanda tangan, password ter-hash bcrypt) |
 | **Dashboard** | Statistik inventaris, grafik tren masuk/keluar, distribusi stok, stok kritis |
 | **Data Barang** | CRUD barang + pencarian & filter (kategori, lokasi, status) |
 | **Kategori Barang** | CRUD kategori + jumlah barang per kategori |
@@ -49,6 +49,42 @@ Lalu buka: **http://localhost:8000/index.html**
 > ⚠️ Jangan membuka `index.html` langsung lewat `file://` — AJAX ke `api/index.php`
 > memerlukan web server.
 
+> 📦 Folder `data/` dibuat otomatis dari seed `api/_seed.php` saat pertama kali
+> dijalankan, jadi tidak perlu menyiapkan file JSON manual.
+
+---
+
+## ☁️ Deploy ke Vercel
+
+Tidak perlu build step dan tidak perlu menjalankan `start.bat`.
+
+1. Import repo ini di **Vercel** (Add New → Project → pilih repo GitHub).
+2. Framework Preset: **Other**; Build Command dan Output Directory dibiarkan kosong.
+3. Klik **Deploy**. Runtime PHP (`vercel-php`) diambil otomatis dari `vercel.json`.
+
+Opsional, atur di **Project Settings → Environment Variables**:
+
+| Variabel | Fungsi |
+|---|---|
+| `APP_SECRET` | Kunci acak panjang untuk menandatangani cookie login (disarankan untuk produksi). |
+| `SIM_DATA_DIR` | Path storage eksternal/persisten bila tersedia. |
+
+> ⚠️ **Penting:** filesystem Vercel hanya dapat ditulis di `/tmp` dan bersifat
+> sementara. Tanpa database/storage eksternal, perubahan data dapat kembali ke
+> data seed saat function melakukan cold start. Untuk kebutuhan demo tugas ini
+> sudah cukup; untuk produksi gunakan database (mis. Neon/Upstash) atau storage
+> persisten lain melalui `SIM_DATA_DIR`.
+
+Data awal deployment diambil dari `api/_seed.php` dan **tidak** disajikan sebagai
+file statis, sehingga `/data/users.json` tidak dapat diakses publik. Jika data
+master berubah dan ingin dijadikan data awal, jalankan:
+
+```bash
+php tools/build-seed.php
+```
+
+lalu commit `api/_seed.php`.
+
 ---
 
 ## 👤 Akun Demo
@@ -67,19 +103,17 @@ Lalu buka: **http://localhost:8000/index.html**
 PW1-Projek/
 ├── index.html                # Halaman login
 ├── app.html                  # Aplikasi utama (SPA)
-├── start.bat                 # Menjalankan server + buka browser
+├── start.bat                 # Menjalankan server lokal (Windows)
+├── vercel.json               # Konfigurasi deploy Vercel (PHP runtime)
+├── .vercelignore             # File yang tidak diunggah ke Vercel
+├── tools/
+│   └── build-seed.php        # Regenerasi api/_seed.php dari data/*.json
 ├── README.md
 ├── Desain UI/                # Wireframe (referensi desain)
 ├── api/
-│   └── index.php             # REST-like JSON API + autentikasi
-├── data/
-│   ├── barang.json           # "Database" berbasis JSON
-│   ├── kategori.json
-│   ├── supplier.json
-│   ├── lokasi.json
-│   ├── transaksi.json
-│   ├── users.json
-│   └── pengaturan.json
+│   ├── index.php             # REST-like JSON API + autentikasi
+│   └── _seed.php             # Seed data bawaan (di-bundle, bukan file statis)
+├── data/                     # "Database" JSON lokal (dibuat otomatis, tidak di-commit)
 └── assets/
     ├── css/app.css           # Design system
     ├── js/
@@ -158,7 +192,9 @@ Contoh respons JSON:
 ## 🔐 Catatan Keamanan
 - Password disimpan dengan `password_hash()` (bcrypt) dan diverifikasi
   dengan `password_verify()`.
-- Endpoint data dilindungi session login; sesi berakhir → diarahkan ke halaman login.
+- Endpoint data dilindungi cookie login bertanda tangan (stateless); sesi berakhir → diarahkan ke halaman login.
+- `APP_SECRET` dapat diatur di environment Vercel untuk kunci tanda tangan cookie.
+- Folder `data/` tidak di-commit/deploy; seed disimpan di dalam function (`api/_seed.php`).
 - Semua output data di-escape di sisi klien untuk mencegah XSS.
 - Penghapusan data master dicegah bila masih direferensikan oleh barang.
 
@@ -168,5 +204,5 @@ Contoh respons JSON:
 - HTML5, CSS3, Bootstrap 5.3, Bootstrap Icons
 - JavaScript (ES6+, Fetch API / AJAX)
 - Chart.js (grafik dashboard)
-- PHP 8 (JSON API + session)
+- PHP 8 (JSON API + cookie auth)
 - Penyimpanan data berbasis file JSON (tanpa database)
